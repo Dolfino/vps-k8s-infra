@@ -16,6 +16,10 @@ data:
     "francisconascimento@centrofashion.com", "gilvaniamacedo@centrofashion.com",
     "dayanelopes@centrofashion.com", "juliabarros@centrofashion.com"]
   KANBAN_COMMERCIAL_TEAM_ID: "2"
+  KANBAN_ASSIGNED_ONLY_EMAILS: >-
+    ["otaciliocarmo@centrofashion.com", "gleisianisilva@centrofashion.com",
+    "francisconascimento@centrofashion.com", "gilvaniamacedo@centrofashion.com",
+    "dayanelopes@centrofashion.com", "juliabarros@centrofashion.com"]
   KANBAN_MANUAL_LEAD_TEAM_ID: "2"
   KANBAN_MANUAL_LEAD_INBOX_ID: "12"
   KANBAN_TEAM_BOARDS: >-
