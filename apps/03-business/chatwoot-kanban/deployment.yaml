@@ -30,7 +30,7 @@ spec:
       containers:
         - name: chatwoot-kanban
           # Multi-arch image produced by commit 9796099.
-          image: ghcr.io/dolfino/chatwoot-kanban@sha256:d6880eded7a24bd890a182e972ca1c8231b7a6846e324a0bab71e6223b35ce25
+          image: ghcr.io/dolfino/chatwoot-kanban@sha256:e037abfd26e0cdfcb3d411cf1f6e9e689fd7d94af6e9c83cda90ee13f069388e
           imagePullPolicy: IfNotPresent
           env:
             - name: REDIS_URL
