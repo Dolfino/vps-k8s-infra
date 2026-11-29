@@ -14,7 +14,6 @@ metadata:
   name: trade-voice-proxy
 data:
   nginx.conf: |
-    load_module modules/ngx_stream_module.so;
     worker_processes 1;
     pid /tmp/nginx.pid;
     events { worker_connections 256; }
