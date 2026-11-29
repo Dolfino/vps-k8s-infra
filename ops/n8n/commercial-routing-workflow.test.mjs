@@ -36,6 +36,11 @@ async function run(body) {
   return { result, calls };
 }
 
+function assertMallHandoff({ calls }) {
+  const assignments = calls.filter(call => call.path.endsWith('/assignments'));
+  assert.deepEqual(assignments.map(call => call.body), [{ team_id: 10 }, { assignee_id: 20 }]);
+}
+
 function payload(content, labels = [], overrides = {}) {
   return {
     event: 'message_created', message_type: 'incoming', content, created_at: Date.now(),
@@ -86,12 +91,12 @@ function payload(content, labels = [], overrides = {}) {
 
   const kiosk = await run(payload('3', ['triagem-menu-principal', 'triagem-novos-negocios']));
   assert.equal(kiosk.result[0].json.route, 'assunto-espaco-quiosque');
-  assert.ok(kiosk.calls.some(call => call.path.endsWith('/assignments') && call.body.assignee_id === 20));
+  assertMallHandoff(kiosk);
   assert.ok(!kiosk.calls.some(call => call.path.endsWith('/assignments') && [9, 10, 11, 12, 13].includes(call.body.assignee_id)));
 
   const actionSpace = await run(payload('4', ['triagem-menu-principal', 'triagem-novos-negocios']));
   assert.equal(actionSpace.result[0].json.route, 'assunto-espaco-acao-exposicao');
-  assert.ok(actionSpace.calls.some(call => call.path.endsWith('/assignments') && call.body.assignee_id === 20));
+  assertMallHandoff(actionSpace);
 }
 
 {
@@ -103,7 +108,7 @@ function payload(content, labels = [], overrides = {}) {
 
   const existingKiosk = await run(payload('3', ['triagem-menu-principal', 'enviar-kanban', 'setor-novos-negocios']));
   assert.equal(existingKiosk.result[0].json.compatibility, true);
-  assert.ok(existingKiosk.calls.some(call => call.path.endsWith('/assignments') && call.body.assignee_id === 20));
+  assertMallHandoff(existingKiosk);
 }
 
 {
@@ -246,7 +251,7 @@ function payload(content, labels = [], overrides = {}) {
 
   const media = await run(payload('1', ['triagem-menu-principal', 'triagem-marketing']));
   assert.equal(media.result[0].json.route, 'assunto-midia-paga');
-  assert.ok(media.calls.some(call => call.path.endsWith('/assignments') && call.body.assignee_id === 20));
+  assertMallHandoff(media);
 
   const action = await run(payload('3', ['triagem-menu-principal', 'triagem-marketing']));
   assert.equal(action.result[0].json.route, 'assunto-acoes-promocionais');

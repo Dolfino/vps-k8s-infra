@@ -48,7 +48,9 @@ Inbox 10 uses a two-level service tree:
   commercial menu;
 - store and product searches are assigned to commercial support;
 - marketing option 1 (`Mídia paga e exposição de marca`) is assigned directly
-  to Thalyta Carolyne Bernardo da Silva Marques (agent 20);
+  to Thalyta Carolyne Bernardo da Silva Marques (agent 20). All tree handoffs
+  to Thalyta assign the Mall e Mídia team (10) first so the conversation
+  appears on that team's Kanban board;
 - marketing options 2, 3, 4, 5 and 7 are assigned to the dedicated
   `marketing - ações` team (team 6), composed of David Nascimento da Silva,
   David Silva and Wendel; direct conversations from `WhatsApp - Marketing 3`
