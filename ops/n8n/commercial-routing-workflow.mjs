@@ -428,10 +428,12 @@ if (state === 'marketing') {
     await send('Não consegui identificar essa opção. Por favor, digite um número de 1 a 7.\n\n' + marketingMenu);
     return [{ json: { conversationId, route: 'invalid-marketing-option' } }];
   }
-  await completeLabels(selected[0]);
+  const isPartnership = selected[0] === 'assunto-parcerias-eventos';
   if (selected[2]) await assignAgent(selected[2]);
-  else await assignTeam(6);
-  await send('Entendi! Sua solicitação sobre ' + selected[1] + ' foi encaminhada à equipe de Marketing. Descreva os detalhes para continuarmos o atendimento.');
+  else await assignTeam(isPartnership ? 11 : 6);
+  await completeLabels(selected[0]);
+  const destination = isPartnership ? 'Trade e Eventos' : 'Marketing';
+  await send('Entendi! Sua solicitação sobre ' + selected[1] + ' foi encaminhada à equipe de ' + destination + '. Descreva os detalhes para continuarmos o atendimento.');
   return [{ json: { conversationId, route: selected[0] } }];
 }
 return [];

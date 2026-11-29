@@ -257,6 +257,13 @@ function payload(content, labels = [], overrides = {}) {
   assert.equal(action.result[0].json.route, 'assunto-acoes-promocionais');
   assert.ok(action.calls.some(call => call.path.endsWith('/assignments') && call.body.team_id === 6));
 
+  const partnerships = await run(payload('5', ['triagem-menu-principal', 'triagem-marketing']));
+  assert.equal(partnerships.result[0].json.route, 'assunto-parcerias-eventos');
+  assert.deepEqual(partnerships.calls.filter(call => call.path.endsWith('/assignments'))
+    .map(call => call.body), [{ team_id: 11 }]);
+  assert.ok(partnerships.calls.some(call => call.path.endsWith('/messages')
+    && call.body.content.includes('equipe de Trade e Eventos')));
+
   const relationship = await run(payload('6', ['triagem-menu-principal', 'triagem-marketing']));
   assert.equal(relationship.result[0].json.route, 'assunto-relacionamento-lojistas');
   assert.ok(relationship.calls.some(call => call.path.endsWith('/assignments')
