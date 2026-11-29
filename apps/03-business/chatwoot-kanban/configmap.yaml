@@ -34,6 +34,12 @@ data:
     "Hotel":{"team_ids":[3]},"Marketing":{"team_ids":[1,6],"inbox_ids":[1,2,7,8]},
     "CF Empreendedor":{"inbox_ids":[6]},"Central de Operação":{"team_ids":[5],"inbox_ids":[11]}}
   KANBAN_BROKER_VIEWERS: '[17,1]'
+  KANBAN_CHANNEL_VIEWER_ID: "1"
+  KANBAN_CHANNEL_COLUMNS: >-
+    {"12":"Cadastro manual de leads","1":"Centro Fashion Fortaleza","2":"centrofashionfor",
+    "9":"Formulário do Site","5":"Site","11":"WhatsApp - CEOP","6":"WhatsApp - CF Empreendedor",
+    "10":"WhatsApp - Comercial","7":"WhatsApp - Marketing 2","8":"WhatsApp - Marketing 3",
+    "13":"WhatsApp Trade e Eventos"}
   KANBAN_PERSON_BOARDS: >-
     {"106":{"name":"Analistas Marketing","fixed_columns":[5,4,7,3],"viewer_only":[1]},
     "107":{"name":"ADM Comercial"}}
