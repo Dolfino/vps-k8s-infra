@@ -5,3 +5,4 @@ namespace: business
 
 resources:
   - https-redirect.yaml
+  - trade-voice.yaml

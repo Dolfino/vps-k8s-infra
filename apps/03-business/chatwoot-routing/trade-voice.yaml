@@ -1,0 +1,117 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: trade-voice-state
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 512Mi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trade-voice-proxy
+data:
+  nginx.conf: |
+    load_module modules/ngx_stream_module.so;
+    worker_processes 1;
+    pid /tmp/nginx.pid;
+    events { worker_connections 256; }
+    stream {
+      server {
+        listen 18877;
+        proxy_pass 127.0.0.1:18876;
+        proxy_timeout 1h;
+      }
+    }
+    http {
+      access_log off;
+      client_body_temp_path /tmp/client;
+      proxy_temp_path /tmp/proxy;
+      fastcgi_temp_path /tmp/fastcgi;
+      uwsgi_temp_path /tmp/uwsgi;
+      scgi_temp_path /tmp/scgi;
+      server {
+        listen 8080;
+        location ~ "^/api/sessions/[a-f0-9]{32}/(calls|receipts)(/|$)" {
+          proxy_set_header Host 127.0.0.1:18875;
+          proxy_set_header Accept-Encoding "";
+          proxy_pass http://127.0.0.1:18875;
+          sub_filter_types application/json;
+          sub_filter_once off;
+          sub_filter '127.0.0.1 18876 typ host' '103.199.187.141 18876 typ host';
+        }
+        location / { return 404; }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trade-voice
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: trade-voice}
+  template:
+    metadata:
+      labels: {app: trade-voice}
+    spec:
+      automountServiceAccountToken: false
+      volumes:
+        - name: state
+          persistentVolumeClaim: {claimName: trade-voice-state}
+        - name: proxy
+          configMap: {name: trade-voice-proxy}
+      containers:
+        - name: gateway
+          image: docker.io/library/redis@sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2
+          command: [sh, -ec]
+          args:
+            - |
+              umask 077
+              while [ ! -f /voice/installed ]; do sleep 2; done
+              echo "be5d111c6d23a8a67f98fa6ac98f48b4e6c9374248968ce3c22d3a261e3baa57  /voice/wacalls" | sha256sum -c -
+              exec /voice/wacalls -addr 127.0.0.1:18875 -forwarded-audio-port 18876 -max-calls-per-session 1 -db /voice/gateway.db -static /voice/dist
+          volumeMounts:
+            - {name: state, mountPath: /voice}
+          resources:
+            requests: {cpu: 30m, memory: 32Mi}
+            limits: {cpu: "1", memory: 256Mi}
+        - name: proxy
+          image: ghcr.io/nginx/nginx-unprivileged@sha256:44e74ca483234093081138b6d7b6f561d55557756a2deefc3a5056148defeb99
+          command: [nginx, -c, /etc/trade-voice/nginx.conf, -g, "daemon off;"]
+          ports:
+            - {name: control, containerPort: 8080}
+            - {name: media, containerPort: 18877, hostPort: 18876, protocol: TCP}
+          volumeMounts:
+            - {name: proxy, mountPath: /etc/trade-voice, readOnly: true}
+          resources:
+            requests: {cpu: 10m, memory: 8Mi}
+            limits: {cpu: 200m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: trade-voice
+spec:
+  selector: {app: trade-voice}
+  ports:
+    - {name: control, port: 8080, targetPort: control}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: trade-voice-ingress
+spec:
+  podSelector:
+    matchLabels: {app: trade-voice}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: chatwoot, release: chatwoot}
+      ports: [{port: 8080, protocol: TCP}]
+    - ports: [{port: 18877, protocol: TCP}]
