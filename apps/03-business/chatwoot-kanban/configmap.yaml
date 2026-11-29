@@ -34,6 +34,9 @@ data:
     "Hotel":{"team_ids":[3]},"Marketing":{"team_ids":[1,6],"inbox_ids":[1,2,7,8]},
     "CF Empreendedor":{"inbox_ids":[6]},"Central de Operação":{"team_ids":[5],"inbox_ids":[11]}}
   KANBAN_BROKER_VIEWERS: '[17,1]'
+  KANBAN_PERSON_BOARDS: >-
+    {"106":{"name":"Analistas Marketing","fixed_columns":[5,4,7,3],"viewer_only":[1]},
+    "107":{"name":"ADM Comercial"}}
   KANBAN_BROKER_COLUMNS: >-
     {"9":"Francisco Otacilio do Carmo","10":"Francisca Gleisiani da Silva",
     "11":"Francisco Idemberg Silva do Nascimento","12":"Gilvania Gomes de Macedo","13":"Dayane Maria Porto Lopes"}
