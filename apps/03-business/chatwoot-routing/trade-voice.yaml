@@ -31,6 +31,24 @@ data:
       fastcgi_temp_path /tmp/fastcgi;
       uwsgi_temp_path /tmp/uwsgi;
       scgi_temp_path /tmp/scgi;
+      # Private target for the host's Cloudflare Tunnel port forward.
+      server {
+        listen 127.0.0.1:18880;
+        location / {
+          proxy_http_version 1.1;
+          proxy_buffering off;
+          proxy_read_timeout 1h;
+          proxy_set_header Accept-Encoding "";
+          proxy_pass http://127.0.0.1:18879;
+        }
+        location ~ "^/api/sessions/[a-f0-9]{32}/calls/[^/]+/webrtc$" {
+          proxy_set_header Accept-Encoding "";
+          proxy_pass http://127.0.0.1:18879;
+          sub_filter_types application/json;
+          sub_filter_once off;
+          sub_filter '127.0.0.1 18876 typ host' '103.199.187.141 18876 typ host';
+        }
+      }
       server {
         listen 8080;
         location ~ "^/api/sessions/[a-f0-9]{32}/(calls|receipts)(/|$)" {
@@ -66,14 +84,17 @@ spec:
           configMap: {name: trade-voice-proxy}
       containers:
         - name: gateway
+          env:
+            - name: WACALLS_ACCESS_AUD
+              value: "103f0be050dd67f81d8cea4a1806acdef879ef5473848856a1674add452714df"
           image: docker.io/library/redis@sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2
           command: [sh, -ec]
           args:
             - |
               umask 077
               while [ ! -f /voice/installed ]; do sleep 2; done
-              echo "be5d111c6d23a8a67f98fa6ac98f48b4e6c9374248968ce3c22d3a261e3baa57  /voice/wacalls" | sha256sum -c -
-              exec /voice/wacalls -addr 127.0.0.1:18875 -forwarded-audio-port 18876 -max-calls-per-session 1 -db /voice/gateway.db -static /voice/dist
+              echo "70124ed1de5c7f56e1f9aefa5b839e82607cfbbec02466902940be3947151c7a  /voice/wacalls-672a651" | sha256sum -c -
+              exec /voice/wacalls-672a651 -addr 127.0.0.1:18875 -forwarded-audio-port 18876 -max-calls-per-session 1 -db /voice/gateway.db -static /voice/dist
           volumeMounts:
             - {name: state, mountPath: /voice}
           resources:

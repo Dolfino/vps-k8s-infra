@@ -1,0 +1,17 @@
+[Unit]
+Description=Forward the WaCalls Access panel to the local Cloudflare connector
+After=k3s.service
+Requires=k3s.service
+
+[Service]
+ExecStart=/usr/local/bin/kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml --namespace=business port-forward --address=127.0.0.1 deployment/trade-voice 18879:18880
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+Environment=HOME=/run/tradevoice-access-forward
+RuntimeDirectory=tradevoice-access-forward
+
+[Install]
+WantedBy=multi-user.target
