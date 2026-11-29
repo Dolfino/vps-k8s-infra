@@ -1,0 +1,27 @@
+name: Trade e Eventos
+on:
+  pull_request:
+    paths:
+      - 'apps/03-business/chatwoot-kanban/configmap.yaml'
+      - 'ops/chatwoot/**'
+      - '.github/workflows/trade-eventos.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ruby -c ops/chatwoot/provision_trade_eventos.rb
+      - run: node --check ops/chatwoot/connect-trade-eventos.mjs
+      - name: Validate the private board in rendered manifests
+        run: |
+          set -o pipefail
+          kubectl kustomize apps/03-business/chatwoot-kanban |
+            ruby -ryaml -rjson -e '
+              board_config = YAML.load_stream(STDIN.read).find { |doc| doc.dig("data", "KANBAN_TEAM_BOARDS") }.fetch("data")
+              boards = JSON.parse(board_config.fetch("KANBAN_TEAM_BOARDS"))
+              trade = boards.fetch("11")
+              abort "unexpected board scope" unless trade.fetch("members_only") == true && trade.fetch("inbox_ids") == [13]
+              abort "unexpected board stages" unless trade.fetch("stages") == ["Novo", "Em atendimento", "Concluído"]
+            '
