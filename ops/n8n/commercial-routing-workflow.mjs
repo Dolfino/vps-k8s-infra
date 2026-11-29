@@ -65,8 +65,11 @@ const setQualificationStep = async (nextStep, ...answerLabels) => {
   if (nextStep) labels.add(nextStep);
   await request(base + '/labels', { labels: [...labels] });
 };
-const assignAgent = assigneeId => request(base + '/assignments', { team_id: 2, assignee_id: assigneeId });
 const assignTeam = teamId => request(base + '/assignments', { team_id: teamId });
+const assignAgent = async assigneeId => {
+  if (assigneeId === 20) await assignTeam(10);
+  await request(base + '/assignments', { assignee_id: assigneeId });
+};
 const send = content => request(base + '/messages', { content, message_type: 'outgoing', private: false });
 
 if (isIncomingMessage && existingLabels.includes('recuperacao-ativa')) {
