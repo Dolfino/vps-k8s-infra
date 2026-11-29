@@ -2,7 +2,7 @@
 # Credentials are supplied by the SOPS-managed chatwoot-runtime-auth Secret.
 image:
   repository: ghcr.io/dolfino/chatwoot-ideiasmkt
-  tag: sha-ea2c06c@sha256:a9518222e0b822c08bb404329ca59c11faedd32453ea9e131dc6ebffb7250b57
+  tag: sha-3f9b87b@sha256:a6d5dcb7b062a1a76736d3faedaf04ec6670c5776c204da122b33afc44cb7c72
   pullPolicy: IfNotPresent
 
 imagePullSecrets:
@@ -77,6 +77,11 @@ redis:
 existingEnvSecret: chatwoot-runtime-auth
 
 env:
+  TRADE_VOICE_URL: http://trade-voice.business.svc.cluster.local:8080
+  TRADE_VOICE_SESSION: 2e585c0e0e77397c322e7701bf480e0d
+  TRADE_VOICE_ACCOUNT: '1'
+  TRADE_VOICE_INBOX: '13'
+  TRADE_VOICE_TEAM: '11'
   ACTIVE_STORAGE_SERVICE: s3_compatible
   STORAGE_ENDPOINT: https://s3.ideiasmkt.com.br
   STORAGE_BUCKET_NAME: chatwoot-media
