@@ -33,7 +33,7 @@ data:
     {"Comercial":{"team_ids":[2],"inbox_ids":[9,10,12]},"Financeiro":{"team_ids":[4]},
     "Hotel":{"team_ids":[3]},"Marketing":{"team_ids":[1,6],"inbox_ids":[1,2,7,8]},
     "CF Empreendedor":{"inbox_ids":[6]},"Central de Operação":{"team_ids":[5],"inbox_ids":[11]}}
-  KANBAN_BROKER_VIEWERS: '[17,1]'
+  KANBAN_BROKER_VIEWER_TEAM_ID: "9"
   KANBAN_CHANNEL_VIEWER_ID: "1"
   KANBAN_CHANNEL_COLUMNS: >-
     {"12":"Cadastro manual de leads","1":"Centro Fashion Fortaleza","2":"centrofashionfor",
