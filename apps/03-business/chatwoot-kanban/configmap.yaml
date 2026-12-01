@@ -42,7 +42,7 @@ data:
     "13":"WhatsApp Trade e Eventos"}
   KANBAN_PERSON_BOARDS: >-
     {"106":{"name":"Analistas Marketing","fixed_columns":[5,4,7,3],"viewer_only":[1]},
-    "107":{"name":"ADM Comercial"}}
+    "107":{"name":"ADM Comercial","writable_team_id":13}}
   KANBAN_BROKER_COLUMNS: >-
     {"9":"Francisco Otacilio do Carmo","10":"Francisca Gleisiani da Silva",
     "11":"Francisco Idemberg Silva do Nascimento","12":"Gilvania Gomes de Macedo","13":"Dayane Maria Porto Lopes"}
