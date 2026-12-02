@@ -15,6 +15,10 @@ const isIncomingMessage = event === 'message_created' && String(payload.message_
 const conversationStatus = String(payload.conversation?.status || payload.status || '').toLowerCase();
 const isResolvedConversation = event === 'conversation_status_changed' && conversationStatus === 'resolved';
 if (!isIncomingMessage && !isResolvedConversation) return [];
+const previous = payload.conversation || payload;
+const owner = previous.meta?.assignee?.id || previous.assignee_id;
+if (owner && (isResolvedConversation || previous.additional_attributes?.kanban_reopened_with_owner === true)) return [];
+
 
 const fs = require('fs');
 const token = fs.readFileSync('/run/secrets/chatwoot/token', 'utf8').trim();
