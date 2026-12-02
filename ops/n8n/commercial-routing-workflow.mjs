@@ -1,3 +1,5 @@
+const triageStartAfter = Number(process.env.TRIAGE_START_AFTER || 0);
+if (!Number.isSafeInteger(triageStartAfter) || triageStartAfter < 0) throw new Error('Invalid conversation cutoff');
 const routingCode = String.raw`
 const payload = $json.body || $json;
 const event = String(payload.event || '');
@@ -69,6 +71,37 @@ const assignTeam = teamId => request(base + '/assignments', { team_id: teamId })
 const assignAgent = async assigneeId => {
   if (assigneeId === 20) await assignTeam(10);
   await request(base + '/assignments', { assignee_id: assigneeId });
+};
+const triageStartAfter = ${triageStartAfter};
+// Reserve once per card. SQLite serializes concurrent writers on the runner's persistent volume.
+const assignTriage = async (initial = false) => {
+  const owners = [16, 14, 18]; // Larissa, Marilisy, Selça
+  const current = Number(payload.conversation?.meta?.assignee?.id || payload.conversation?.assignee_id || 0);
+  const newSubject = existingLabels.includes('triagem-novo-assunto');
+  if (!initial && current && (!newSubject || owners.includes(current))) return;
+  const { DatabaseSync } = require('node:sqlite');
+  const db = new DatabaseSync('/var/lib/triagem-adm/rodizio.sqlite');
+  let owner;
+  try {
+    db.exec('PRAGMA busy_timeout=5000');
+    db.exec('CREATE TABLE IF NOT EXISTS triagem (ordem INTEGER PRIMARY KEY, conversa INTEGER NOT NULL UNIQUE, agente INTEGER NOT NULL)');
+    db.exec('BEGIN IMMEDIATE');
+    const saved = db.prepare('SELECT agente FROM triagem WHERE conversa=?').get(conversationId);
+    if (saved) {
+      owner = saved.agente;
+    } else if (!initial || conversationId <= triageStartAfter) {
+      // Preserve a card already in service before the rotation started.
+      owner = current || 14;
+    } else {
+      const last = db.prepare('SELECT ordem FROM triagem ORDER BY ordem DESC LIMIT 1').get();
+      owner = owners[(last?.ordem || 0) % owners.length];
+      db.prepare('INSERT INTO triagem(conversa,agente) VALUES (?,?)').run(conversationId,owner);
+    }
+    db.exec('COMMIT');
+  } finally {
+    db.close();
+  }
+  if (current !== owner) await assignAgent(owner);
 };
 const send = content => request(base + '/messages', { content, message_type: 'outgoing', private: false });
 
@@ -332,8 +365,8 @@ const state = existingLabels.includes('triagem-lojista') ? 'tenant' :
   existingLabels.includes('triagem-menu-principal') ? 'main' : 'new';
 
 if (state === 'new') {
+  await assignTriage(true);
   await addLabels('triagem-menu-principal');
-  await assignAgent(14);
   await send(mainMenu);
   return [{ json: { conversationId, route: 'main-menu' } }];
 }
@@ -341,16 +374,16 @@ if (state === 'new') {
 if (state === 'main') {
   if (numericChoice === '1') {
     await addLabels('triagem-novos-negocios');
-    await assignAgent(14);
+    await assignTriage();
     await send(newBusinessMenu);
     return [{ json: { conversationId, route: 'new-business-menu' } }];
   }
   if (numericChoice === '2') {
-    await addLabels('triagem-lojista'); await assignAgent(14); await send(tenantMenu);
+    await addLabels('triagem-lojista'); await assignTriage(); await send(tenantMenu);
     return [{ json: { conversationId, route: 'tenant-menu' } }];
   }
   if (numericChoice === '3') {
-    await addLabels('triagem-catalogo'); await assignAgent(14); await send(catalogMenu);
+    await addLabels('triagem-catalogo'); await assignTriage(); await send(catalogMenu);
     return [{ json: { conversationId, route: 'catalog-menu' } }];
   }
   if (numericChoice === '4') {
@@ -363,7 +396,7 @@ if (state === 'main') {
     return [{ json: { conversationId, route: 'hotel' } }];
   }
   if (numericChoice === '6') {
-    await completeLabels('setor-outros-assuntos'); await assignAgent(14);
+    await completeLabels('setor-outros-assuntos'); await assignTriage();
     await send('Certo! Descreva resumidamente como podemos ajudar. Nossa equipe fará a triagem e encaminhará sua solicitação ao setor responsável.');
     return [{ json: { conversationId, route: 'other' } }];
   }
@@ -395,7 +428,7 @@ if (state === 'tenant') {
   }
   await completeLabels(selected[0]);
   if (selected[0] === 'setor-ceop') await assignTeam(5);
-  else await assignAgent(14);
+  else await assignTriage();
   await send('Entendi! Sua solicitação sobre ' + selected[1] + ' foi registrada.\n\nInforme seu nome, o nome da loja e o número do box ou loja, se souber. A equipe comercial fará o encaminhamento ao setor responsável.');
   return [{ json: { conversationId, route: selected[0] } }];
 }
@@ -411,7 +444,7 @@ if (state === 'catalog') {
     await send('Não consegui identificar essa opção. Por favor, digite um número de 1 a 5.\n\n' + catalogMenu);
     return [{ json: { conversationId, route: 'invalid-catalog-option' } }];
   }
-  await completeLabels(selected[0]); await assignAgent(14);
+  await completeLabels(selected[0]); await assignTriage();
   await send('Certo! Você deseja ' + selected[1] + '. Descreva o que procura e nossa equipe de relacionamento dará continuidade por aqui.');
   return [{ json: { conversationId, route: selected[0] } }];
 }
