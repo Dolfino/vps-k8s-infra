@@ -2,7 +2,7 @@
 # Credentials are supplied by the SOPS-managed chatwoot-runtime-auth Secret.
 image:
   repository: ghcr.io/dolfino/chatwoot-ideiasmkt
-  tag: adm-68cb99c@sha256:36468a519870b2a15cc32d89b5d6d1269b30fc2ece8331f87149b1edbb32856b
+  tag: broker-bdf98e8@sha256:d70d4d51b16fa1681c82bb8ea90bd782de3b68b970b6b835eaa5ebf729ca1899
   pullPolicy: IfNotPresent
 
 imagePullSecrets:
