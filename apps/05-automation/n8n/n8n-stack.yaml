@@ -8,6 +8,21 @@ metadata:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
+  name: n8n-triagem-adm
+  namespace: automation
+  labels:
+    app: n8n
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 64Mi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
   name: n8n-data
   namespace: automation
   labels:
@@ -257,6 +272,8 @@ spec:
             runAsNonRoot: true
             runAsUser: 1000
           volumeMounts:
+            - mountPath: /var/lib/triagem-adm
+              name: triagem-adm
             - mountPath: /etc/n8n-task-runners.json
               name: runner-config
               readOnly: true
@@ -276,6 +293,9 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 6
       volumes:
+        - name: triagem-adm
+          persistentVolumeClaim:
+            claimName: n8n-triagem-adm
         - name: runner-config
           configMap:
             defaultMode: 420

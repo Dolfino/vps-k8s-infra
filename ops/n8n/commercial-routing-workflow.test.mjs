@@ -4,6 +4,12 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { DatabaseSync } from 'node:sqlite';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+const dir = mkdtempSync(path.join(tmpdir(), 'rodizio-adm-'));
+process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 const generator = path.join(here, 'commercial-routing-workflow.mjs');
@@ -13,6 +19,9 @@ const code = workflow[0].nodes.find(node => node.name === 'Classificar e Rotear'
 async function run(body) {
   const calls = [];
   const mockRequire = name => {
+    if (name === 'node:sqlite') return { DatabaseSync: class extends DatabaseSync {
+      constructor() { super(path.join(dir, 'rodizio.sqlite')); }
+    }};
     if (name === 'fs') return { readFileSync: () => 'test-token' };
     if (name !== 'http') throw new Error(`Unexpected module: ${name}`);
     return {
@@ -210,7 +219,7 @@ function payload(content, labels = [], overrides = {}) {
   assert.equal(result[0].json.route, 'tenant-menu');
   const finance = await run(payload('2', ['triagem-menu-principal', 'triagem-lojista']));
   assert.equal(finance.result[0].json.route, 'setor-financeiro');
-  assert.ok(finance.calls.some(call => call.path.endsWith('/assignments') && call.body.assignee_id === 14));
+  assert.ok(finance.calls.some(call => call.path.endsWith('/assignments') && call.body.assignee_id === 16));
 
   const ceop = await run(payload('7', ['triagem-menu-principal', 'triagem-lojista']));
   assert.equal(ceop.result[0].json.route, 'setor-ceop');
@@ -304,3 +313,27 @@ function payload(content, labels = [], overrides = {}) {
 }
 
 console.log('commercial routing tests: ok');
+
+{
+  const ids = [91001, 92014, 93001, 94003, 95009, 96015];
+  const owners = [];
+  const send = async (id, text, labels = [], owner) => {
+    const event = payload(text, labels);
+    Object.assign(event.conversation, {id, display_id: id, meta: { assignee: owner ? { id: owner } : null }});
+    const {calls} = await run(event);
+    return calls.filter(c => c.path.endsWith('/assignments')).map(c => c.body);
+  };
+  for (const id of ids) {
+    const [assignment] = await send(id, 'Olá');
+    owners.push(assignment.assignee_id);
+    assert.deepEqual(await send(id, 'Olá'), [assignment]);
+    for (const option of ['2','3','6']) {
+      assert.deepEqual(await send(id, option, ['triagem-menu-principal'], assignment.assignee_id), []);
+    }
+  }
+  assert.deepEqual(owners.slice(0,3).sort(),[14,16,18]);
+  assert.deepEqual(owners.slice(3),owners.slice(0,3));
+  assert.deepEqual(await send(97521,'2',['triagem-lojista'],14),[]);
+  assert.deepEqual(await send(97521,'6',['triagem-menu-principal'],9),[]);
+  assert.deepEqual(await send(ids[0],'7',['triagem-lojista'],owners[0]),[{team_id:5}]);
+}
