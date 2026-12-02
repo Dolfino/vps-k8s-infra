@@ -337,3 +337,14 @@ console.log('commercial routing tests: ok');
   assert.deepEqual(await send(97521,'6',['triagem-menu-principal'],9),[]);
   assert.deepEqual(await send(ids[0],'7',['triagem-lojista'],owners[0]),[{team_id:5}]);
 }
+
+{
+  for (const [label,event,status] of [['retorno','message_created','open'],['fechamento','conversation_status_changed','resolved']]) {
+    const e=payload('Oi',[],{event});
+    e.conversation.status=status;
+    e.conversation.meta={assignee:{id:10}};
+    e.conversation.additional_attributes={kanban_reopened_with_owner:status==='open'};
+    const {calls}=await run(e);
+    assert.equal(calls.length,0,label);
+  }
+}
