@@ -1,3 +1,16 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wayfinder-data
+  namespace: business
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -19,9 +32,47 @@ spec:
     spec:
       imagePullSecrets:
         - name: ghcr-secret
+      securityContext:
+        fsGroup: 1000
+      volumes:
+        - name: mall
+          persistentVolumeClaim:
+            claimName: wayfinder-data
       containers:
+        - name: wayfinder
+          image: ghcr.io/dolfino/sistema-centro-fashion-web@sha256:ced65d0ae9d0bd877793d1d9a49eaec158f5cfa119b2bac8feacc1ecebd97dc5
+          command: ["node", "/app/server/wayfinder.mjs"]
+          env:
+            - name: MALL_ORIGIN
+              value: https://cfmall.ideiasmkt.com.br
+            - name: MALL_DATA
+              value: /data
+            - name: MALL_INITIAL
+              value: /app/server/initial.json
+          volumeMounts:
+            - name: mall
+              mountPath: /data
+          securityContext:
+            runAsUser: 1000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
         - name: web
-          image: ghcr.io/dolfino/sistema-centro-fashion-web@sha256:bd05c8282ae12fcfbcef450bd155aabb266bec4e7b551a21b1bfa7a07c1d90c9
+          readinessProbe:
+            httpGet:
+              path: /api/wayfinder/state
+              port: 80
+            periodSeconds: 5
+            timeoutSeconds: 3
+          image: ghcr.io/dolfino/sistema-centro-fashion-web@sha256:ced65d0ae9d0bd877793d1d9a49eaec158f5cfa119b2bac8feacc1ecebd97dc5
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
