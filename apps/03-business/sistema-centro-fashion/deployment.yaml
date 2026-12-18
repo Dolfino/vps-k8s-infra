@@ -40,7 +40,7 @@ spec:
             claimName: wayfinder-data
       containers:
         - name: wayfinder
-          image: ghcr.io/dolfino/sistema-centro-fashion-web@sha256:55e17b8326f735fb206ddbe77d9f032fd5669d8b6171ac1f3b13803f17f2e91f
+          image: ghcr.io/dolfino/sistema-centro-fashion-web@sha256:ffbfb08d214947ad5933a4418ffc397e11f2cef40b0845ccfdc22eabfa1ad676
           command: ["node", "/app/server/wayfinder.mjs"]
           env:
             - name: MALL_ORIGIN
@@ -72,7 +72,7 @@ spec:
               port: 80
             periodSeconds: 5
             timeoutSeconds: 3
-          image: ghcr.io/dolfino/sistema-centro-fashion-web@sha256:55e17b8326f735fb206ddbe77d9f032fd5669d8b6171ac1f3b13803f17f2e91f
+          image: ghcr.io/dolfino/sistema-centro-fashion-web@sha256:ffbfb08d214947ad5933a4418ffc397e11f2cef40b0845ccfdc22eabfa1ad676
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
