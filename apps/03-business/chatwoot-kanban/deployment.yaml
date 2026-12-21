@@ -29,8 +29,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: chatwoot-kanban
-          # Multi-arch image produced by commit 3cd663f.
-          image: ghcr.io/dolfino/chatwoot-kanban@sha256:e32b350836be635756a84b6973986806ed87798f0940fbef16ca4d4d373f722b
+          # Multi-arch image produced by commit af37f58.
+          image: ghcr.io/dolfino/chatwoot-kanban@sha256:ab75146ebd0423193ecc82b28cf939fe97da4df6baab25c2fbbea5e146e419f1
           imagePullPolicy: IfNotPresent
           env:
             - name: REDIS_URL
