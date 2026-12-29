@@ -14,7 +14,7 @@ data:
     const end = bundle.indexOf(endMarker, start);
 
     if (start < 0 || end < 0 || bundle.indexOf(startMarker, start + 1) >= 0) {
-      throw new Error('Evolution bundle does not match the pinned v2.3.7 patch target');
+      throw new Error('Evolution bundle does not match the pinned v2.3.8 patch target');
     }
 
     const replacement =
@@ -31,4 +31,4 @@ data:
 
     const patched = bundle.slice(0, start) + replacement + bundle.slice(end + endMarker.length);
     fs.writeFileSync(bundlePath, patched);
-    console.log('Applied Evolution v2.3.7 Chatwoot duplicate-contact fallback patch');
+    console.log('Applied Evolution v2.3.8 Chatwoot duplicate-contact fallback patch');
