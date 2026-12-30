@@ -51,6 +51,8 @@ data:
   CHATWOOT_MESSAGE_READ: "true"
   CHATWOOT_MESSAGE_DELETE: "true"
   CHATWOOT_BOT_CONTACT: "false"
+  # Avoid the image's placeholder database host when history import is off.
+  CHATWOOT_IMPORT_DATABASE_CONNECTION_URI: ""
   CHATWOOT_IMPORT_PLACEHOLDER_MEDIA_MESSAGE: "true"
 
   RABBITMQ_ENABLED: "false"
